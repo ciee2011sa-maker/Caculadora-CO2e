@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora CO2 — ECOPLAYO</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size:15px}
+.page{max-width:800px;margin:0 auto;padding:2rem 1.5rem}
+
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;padding-bottom:1.25rem;border-bottom:2px solid #1D9E75;background:#111;border-radius:10px;padding:1.25rem 1.5rem;margin-bottom:1.5rem}
+.logo-crown{display:flex;align-items:center;gap:10px}
+.logo-text{display:flex;flex-direction:column}
+.brand-name{font-size:20px;font-weight:700;color:#aaa;letter-spacing:2px;text-transform:uppercase;font-family:'Georgia',serif}
+.brand-name span{color:#e6c94a}
+.brand-tagline{font-size:11px;color:#777;letter-spacing:1px;margin-top:3px;font-style:italic}
+.badge{font-size:11px;background:#e1f5ee;color:#0F6E56;padding:4px 10px;border-radius:20px;border:1px solid #9FE1CB;font-weight:500;margin-top:6px;display:inline-block}
+.date-lbl{font-size:11px;color:#666;text-align:right}
+.contact-footer{display:none}
+@media print{
+  .contact-footer{display:flex!important;justify-content:space-between;align-items:center;border-top:1px solid #ddd;margin-top:2rem;padding-top:1rem;font-size:11px;color:#555}
+  .contact-footer strong{color:#1a1a1a}
+}
+
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem}
+.section{background:#fff;border:1px solid #e8e8e6;border-radius:10px;padding:1.25rem}
+.section.full{grid-column:1/-1}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.section-title{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.07em}
+.tag{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600;border:1px solid}
+.tag-m{background:#faeeda;color:#854F0B;border-color:#FAC775}
+.tag-a{background:#e6f1fb;color:#185FA5;border-color:#B5D4F4}
+
+.toggle-row{display:flex;gap:8px;margin-bottom:1.1rem}
+.tb{flex:1;padding:8px;font-size:13px;cursor:pointer;border:1px solid #ddd;border-radius:6px;background:#fafaf9;color:#666;font-family:inherit;transition:all .12s;text-align:center}
+.tb.on{background:#e6f1fb;color:#185FA5;border-color:#6AAEE8;font-weight:600}
+.cols .tb.on{background:#faeeda;color:#854F0B;border-color:#FAC775}
+
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.field{margin-bottom:10px}
+.field:last-child{margin-bottom:0}
+.field label{font-size:12px;color:#555;display:block;margin-bottom:4px}
+.field input[type=number]{width:100%;border:1px solid #ddd;border-radius:6px;padding:8px 10px;font-size:14px;background:#fafaf9;color:#1a1a1a;outline:none;font-family:inherit}
+.field input[type=number]:focus{border-color:#1D9E75;background:#fff}
+.cols:first-child .field input[type=number]:focus{border-color:#185FA5}
+.cols:nth-child(1) .tb.on{border-color:#6AAEE8;background:#e6f1fb;color:#185FA5}
+
+.calibre-badge{font-size:12px;color:#185FA5;background:#e6f1fb;border:1px solid #B5D4F4;border-radius:6px;padding:5px 10px;margin:8px 0;display:inline-block}
+.calibre-badge strong{font-weight:600}
+.cols:nth-child(1) .calibre-badge{color:#854F0B;background:#faeeda;border-color:#FAC775}
+
+.separator{border:none;border-top:1px solid #eee;margin:1rem 0}
+
+.result-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:1rem}
+.rm{background:#f8f8f6;border-radius:8px;padding:.875rem 1rem;border:1px solid #eee}
+.rm .l{font-size:11px;color:#888;margin-bottom:4px;line-height:1.4}
+.rm .v{font-size:19px;font-weight:700;color:#1a1a1a;line-height:1}
+.rm .u{font-size:11px;color:#aaa;margin-top:3px}
+.rm.hi{background:#e6f1fb;border-color:#B5D4F4}
+.rm.hi .v{color:#185FA5}
+.cols:first-child .rm.hi{background:#faeeda;border-color:#FAC775;color:#854F0B}
+.cols:first-child .rm.hi .v{color:#854F0B}
+
+.bar-wrap{margin-bottom:.7rem}
+.bar-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.bar-label span:first-child{color:#666}
+.bar-label span:last-child{font-weight:600}
+.bar-bg{height:8px;background:#f0f0ee;border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;transition:width .35s}
+.bar-g{background:#185FA5}
+.bar-p{background:#5DCAA5}
+.cols:first-child .bar-g{background:#EF9F27}
+.cols:first-child .bar-p{background:#9FE1CB}
+
+.combined-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem}
+
+.hero{background:#e1f5ee;border:1px solid #9FE1CB;border-radius:10px;padding:1.5rem;text-align:center}
+.hero-lbl{font-size:11px;font-weight:600;color:#0F6E56;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.4rem}
+.hero-num{font-size:54px;font-weight:700;color:#0F6E56;line-height:1}
+.hero-unit{font-size:14px;color:#1D9E75;margin-top:4px}
+.hero-sub{font-size:13px;color:#444;margin-top:.75rem;line-height:1.6}
+
+.tree-row{display:flex;flex-wrap:wrap;gap:3px;margin:.75rem 0 .5rem}
+.scope{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:5px 12px;border-radius:20px;background:#e1f5ee;color:#0F6E56;border:1px solid #9FE1CB;margin-top:.5rem}
+.footnote{font-size:11px;color:#bbb;margin-top:.875rem;line-height:1.7}
+
+.print-btn{width:100%;padding:11px;font-size:14px;font-weight:600;cursor:pointer;border-radius:8px;background:#1D9E75;border:none;color:#fff;margin-top:.875rem;font-family:inherit;transition:background .15s}
+.print-btn:hover{background:#0F6E56}
+
+@media(max-width:680px){.cols{grid-template-columns:1fr}}
+@media print{
+  body{background:#fff}
+  .page{padding:0;max-width:100%}
+  .no-print{display:none!important}
+  .section{border:1px solid #ddd;page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="header">
+  <div class="logo-crown">
+    <div class="logo-text">
+      <span class="brand-name">MAQUILAS RITS</span>
+      <span class="brand-tagline">Cambiando al mundo un rollo a la vez</span>
+      <span class="badge">GHG Protocol · Evitación de emisiones · Scope 3</span>
+    </div>
+  </div>
+  <div class="date-lbl" id="date-lbl"></div>
+</div>
+
+<!-- DOS COLUMNAS: MANUAL Y AUTOMÁTICO -->
+<div class="cols">
+
+  <!-- MANUAL -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">Aplicación manual</span>
+      <span class="tag tag-m">Manual</span>
+    </div>
+
+    <div class="toggle-row" id="tg-m">
+      <button class="tb on" onclick="setMode('m','pcr')">PCR</button>
+      <button class="tb" onclick="setMode('m','gauge')">Calibre</button>
+      <button class="tb" onclick="setMode('m','both')">Ambos</button>
+    </div>
+
+    <!-- CALIBRE MANUAL -->
+    <div id="m-gauge-fields" style="display:none">
+      <div class="row2">
+        <div class="field"><label>Calibre actual</label><input type="number" id="m_co" value="40" min="0" step="1" oninput="calcCalibre('m')"></div>
+        <div class="field"><label>Calibre propuesto</label><input type="number" id="m_cn" value="25" min="0" step="1" oninput="calcCalibre('m')"></div>
+      </div>
+      <div class="calibre-badge" id="m-calibre-badge" style="display:none">
+        Reducción: <strong id="m-calibre-pct">—</strong>
+      </div>
+      <div class="row2" style="margin-top:10px">
+        <div class="field"><label>Peso rollo actual (kg)</label><input type="number" id="m_wo" value="2.5" min="0" step="0.1" oninput="calc()"></div>
+        <div class="field"><label>Peso rollo propuesto (kg)</label><input type="number" id="m_wn" value="1.5" min="0" step="0.1" oninput="calc()"></div>
+      </div>
+    </div>
+
+    <div class="field"><label>Rollos por mes</label><input type="number" id="m_u" value="500" min="0" step="1" oninput="calc()"></div>
+
+    <!-- PCR MANUAL -->
+    <div id="m-pcr-fields">
+      <div class="separator"></div>
+      <div class="field"><label>% contenido PCR</label><input type="number" id="m_pcr" value="30" min="0" max="100" step="1" oninput="calc()"></div>
+    </div>
+
+    <div class="result-grid" style="grid-template-columns:1fr 1fr">
+      <div class="rm" id="m-card-gauge"><div class="l">Ahorro calibre</div><div class="v" id="m_rg">—</div><div class="u">kg CO2e/mes</div></div>
+      <div class="rm hi" id="m-card-pcr"><div class="l">Ahorro PCR</div><div class="v" id="m_rp">—</div><div class="u">kg CO2e/mes</div></div>
+    </div>
+
+    <div class="bar-wrap" id="m-bar-gauge-wrap">
+      <div class="bar-label"><span>Calibre</span><span id="m_bl_g">—</span></div>
+      <div class="bar-bg"><div class="bar-fill bar-g" id="m_bar_g" style="width:0%"></div></div>
+    </div>
+    <div class="bar-wrap" id="m-bar-pcr-wrap">
+      <div class="bar-label"><span>PCR</span><span id="m_bl_p">—</span></div>
+      <div class="bar-bg"><div class="bar-fill bar-p" id="m_bar_p" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- AUTOMÁTICO -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">Aplicación automática</span>
+      <span class="tag tag-a">Automático</span>
+    </div>
+
+    <div class="toggle-row" id="tg-a">
+      <button class="tb on" onclick="setMode('a','gauge')">Calibre</button>
+      <button class="tb" onclick="setMode('a','pcr')">PCR</button>
+      <button class="tb" onclick="setMode('a','both')">Ambos</button>
+    </div>
+
+    <!-- CALIBRE AUTOMÁTICO -->
+    <div id="a-gauge-fields">
+      <div class="row2">
+        <div class="field"><label>Calibre actual</label><input type="number" id="a_co" value="80" min="0" step="1" oninput="calcCalibre('a')"></div>
+        <div class="field"><label>Calibre propuesto</label><input type="number" id="a_cn" value="50" min="0" step="1" oninput="calcCalibre('a')"></div>
+      </div>
+      <div class="calibre-badge" id="a-calibre-badge" style="display:none">
+        Reducción: <strong id="a-calibre-pct">—</strong>
+      </div>
+      <div class="row2" style="margin-top:10px">
+        <div class="field"><label>Peso rollo actual (kg)</label><input type="number" id="a_wo" value="14.5" min="0" step="0.1" oninput="calc()"></div>
+        <div class="field"><label>Peso rollo propuesto (kg)</label><input type="number" id="a_wn" value="9" min="0" step="0.1" oninput="calc()"></div>
+      </div>
+    </div>
+
+    <div class="field"><label>Rollos por mes</label><input type="number" id="a_u" value="1000" min="0" step="1" oninput="calc()"></div>
+
+    <!-- PCR AUTOMÁTICO -->
+    <div id="a-pcr-fields" style="display:none">
+      <div class="separator"></div>
+      <div class="field"><label>% contenido PCR</label><input type="number" id="a_pcr" value="0" min="0" max="100" step="1" oninput="calc()"></div>
+    </div>
+
+    <div class="result-grid" style="grid-template-columns:1fr 1fr">
+      <div class="rm" id="a-card-gauge"><div class="l">Ahorro calibre</div><div class="v" id="a_rg">—</div><div class="u">kg CO2e/mes</div></div>
+      <div class="rm hi" id="a-card-pcr"><div class="l">Ahorro PCR</div><div class="v" id="a_rp">—</div><div class="u">kg CO2e/mes</div></div>
+    </div>
+
+    <div class="bar-wrap" id="a-bar-gauge-wrap">
+      <div class="bar-label"><span>Calibre</span><span id="a_bl_g">—</span></div>
+      <div class="bar-bg"><div class="bar-fill bar-g" id="a_bar_g" style="width:0%"></div></div>
+    </div>
+    <div class="bar-wrap" id="a-bar-pcr-wrap">
+      <div class="bar-label"><span>PCR</span><span id="a_bl_p">—</span></div>
+      <div class="bar-bg"><div class="bar-fill bar-p" id="a_bar_p" style="width:0%"></div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- CONSOLIDADO -->
+<div class="section full">
+  <div class="section-header">
+    <span class="section-title">Impacto combinado — mensual</span>
+  </div>
+
+  <div class="combined-row">
+    <div class="result-grid">
+      <div class="rm"><div class="l">Manual total</div><div class="v" id="r_m_tot">—</div><div class="u">kg CO2e/mes</div></div>
+      <div class="rm"><div class="l">Automático total</div><div class="v" id="r_a_tot">—</div><div class="u">kg CO2e/mes</div></div>
+      <div class="rm hi"><div class="l">Gran total</div><div class="v" id="r_grand">—</div><div class="u">kg CO2e/mes</div></div>
+    </div>
+  </div>
+
+  <div class="bar-wrap">
+    <div class="bar-label"><span>Manual</span><span id="bl_m">—</span></div>
+    <div class="bar-bg"><div class="bar-fill" id="bar_m" style="width:0%;background:#EF9F27"></div></div>
+  </div>
+  <div class="bar-wrap">
+    <div class="bar-label"><span>Automático</span><span id="bl_a">—</span></div>
+    <div class="bar-bg"><div class="bar-fill bar-g" id="bar_a" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- HERO ANUAL -->
+<div class="hero" style="margin-top:2rem">
+  <div class="hero-lbl">Ahorro anual total</div>
+  <div class="hero-num" id="r_annual">—</div>
+  <div class="hero-unit">kg CO₂e evitados por año</div>
+  <div class="hero-sub">
+    <strong id="r_tons">—</strong> toneladas · equivale a <strong id="r_trees">—</strong> árboles maduros / año
+  </div>
+</div>
+
+<!-- TREES + META -->
+<div class="section full">
+  <div class="tree-row" id="tree_viz"></div>
+  <div class="scope">🌐 Impacta Scope 3 del cliente · emisiones de cadena de suministro</div>
+  <div class="footnote">
+    Factores de emisión: PE virgen 2.99 kg CO2e/kg (PlasticsEurope / IPCC) · PE reciclado 1.12 kg CO2e/kg (APR) · Crédito PCR 1.87 kg CO2e/kg sustituido · Absorción forestal 20 kg CO2/árbol/año (EPA). Metodología: GHG Protocol — evitación de emisiones.
+  </div>
+  <button class="print-btn no-print" onclick="window.print()">⬇ Imprimir / Guardar como PDF</button>
+</div>
+
+<div class="contact-footer">
+  <div>
+    <strong>Iván Monroy</strong> · Maquilas RITS<br>
+    ECOPLAYO — Tecnología en Embalaje y Sustentabilidad Industrial
+  </div>
+  <div style="text-align:right">
+    📞 55 2980 2222<br>
+    ✉ monroy.i@maquilasrits.com.mx
+  </div>
+</div>
+
+</div>
+<script>
+var modes = {m: 'pcr', a: 'gauge'};
+
+function setMode(side, m){
+  modes[side] = m;
+  var btns = document.querySelectorAll('#tg-'+side+' .tb');
+  var opts = side==='m' ? ['pcr','gauge','both'] : ['gauge','pcr','both'];
+  btns.forEach((b,i) => b.classList.toggle('on', opts[i]===m));
+  
+  var showGauge = m==='gauge' || m==='both';
+  var showPcr = m==='pcr' || m==='both';
+  document.getElementById(side+'-gauge-fields').style.display = showGauge ? '' : 'none';
+  document.getElementById(side+'-pcr-fields').style.display = showPcr ? '' : 'none';
+  document.getElementById(side+'-bar-gauge-wrap').style.display = showGauge ? '' : 'none';
+  document.getElementById(side+'-bar-pcr-wrap').style.display = showPcr ? '' : 'none';
+  
+  if(!showGauge){
+    document.getElementById(side+'_wo').value = 0;
+    document.getElementById(side+'_wn').value = 0;
+  }
+  if(!showPcr){
+    document.getElementById(side+'_pcr').value = 0;
+  }
+  calc();
+}
+
+function calcCalibre(side){
+  var co = parseFloat(document.getElementById(side+'_co').value)||0;
+  var cn = parseFloat(document.getElementById(side+'_cn').value)||0;
+  var badge = document.getElementById(side+'-calibre-badge');
+  if(co > 0 && cn >= 0 && cn < co){
+    var pct = ((co - cn) / co * 100).toFixed(1);
+    document.getElementById(side+'-calibre-pct').textContent = pct + '%';
+    badge.style.display = 'inline-block';
+  } else {
+    badge.style.display = 'none';
+  }
+  calc();
+}
+
+document.getElementById('date-lbl').textContent = new Date().toLocaleDateString('es-MX',{year:'numeric',month:'long',day:'numeric'});
+
+function setMode(side, m){
+  modes[side] = m;
+  var btns = document.querySelectorAll('#tg-'+side+' .tb');
+  var opts = side==='m' ? ['pcr','gauge','both'] : ['gauge','pcr','both'];
+  btns.forEach((b,i) => b.classList.toggle('on', opts[i]===m));
+  
+  var showGauge = m==='gauge' || m==='both';
+  var showPcr = m==='pcr' || m==='both';
+  document.getElementById(side+'-gauge-fields').style.display = showGauge ? '' : 'none';
+  document.getElementById(side+'-pcr-fields').style.display = showPcr ? '' : 'none';
+  document.getElementById(side+'-bar-gauge-wrap').style.display = showGauge ? '' : 'none';
+  document.getElementById(side+'-bar-pcr-wrap').style.display = showPcr ? '' : 'none';
+  
+  if(!showGauge){
+    document.getElementById(side+'_wo').value = 0;
+    document.getElementById(side+'_wn').value = 0;
+  }
+  if(!showPcr){
+    document.getElementById(side+'_pcr').value = 0;
+  }
+  calc();
+}
+
+function calcCalibre(side){
+  var co = parseFloat(document.getElementById(side+'_co').value)||0;
+  var cn = parseFloat(document.getElementById(side+'_cn').value)||0;
+  var badge = document.getElementById(side+'-calibre-badge');
+  if(co > 0 && cn >= 0 && cn < co){
+    var pct = ((co - cn) / co * 100).toFixed(1);
+    document.getElementById(side+'-calibre-pct').textContent = pct + '%';
+    badge.style.display = 'inline-block';
+  } else {
+    badge.style.display = 'none';
+  }
+  calc();
+}
+
+function n(id){
+  return parseFloat(document.getElementById(id).value)||0;
+}
+
+function fmt(v){
+  return Math.round(v).toLocaleString('es-MX');
+}
+
+function calcSide(side){
+  var wo = n(side+'_wo');
+  var wn = n(side+'_wn');
+  var u = n(side+'_u');
+  var pct = n(side+'_pcr')/100;
+  var saved = Math.max((wo - wn) * u, 0);
+  var kg_total = wn * u;
+  var m = modes[side];
+  var co2g = (m==='pcr') ? 0 : saved * 2.99;
+  var co2p = (m==='gauge') ? 0 : kg_total * pct * 1.87;
+  return {g: co2g, p: co2p, tot: co2g + co2p};
+}
+
+function calc(){
+  var m = calcSide('m');
+  var a = calcSide('a');
+  var grand = m.tot + a.tot;
+  var annual = grand * 12;
+  var trees = Math.round(annual / 20);
+  var maxB = Math.max(m.tot, a.tot, 1);
+
+  document.getElementById('m_rg').textContent = modes.m==='pcr' ? '—' : fmt(m.g);
+  document.getElementById('m_rp').textContent = modes.m==='gauge' ? '—' : fmt(m.p);
+  document.getElementById('a_rg').textContent = modes.a==='pcr' ? '—' : fmt(a.g);
+  document.getElementById('a_rp').textContent = modes.a==='gauge' ? '—' : fmt(a.p);
+
+  document.getElementById('m_bar_g').style.width = Math.round(m.g/maxB*100)+'%';
+  document.getElementById('m_bar_p').style.width = Math.round(m.p/maxB*100)+'%';
+  document.getElementById('a_bar_g').style.width = Math.round(a.g/maxB*100)+'%';
+  document.getElementById('a_bar_p').style.width = Math.round(a.p/maxB*100)+'%';
+
+  document.getElementById('m_bl_g').textContent = modes.m==='pcr' ? '—' : fmt(m.g)+' kg';
+  document.getElementById('m_bl_p').textContent = modes.m==='gauge' ? '—' : fmt(m.p)+' kg';
+  document.getElementById('a_bl_g').textContent = modes.a==='pcr' ? '—' : fmt(a.g)+' kg';
+  document.getElementById('a_bl_p').textContent = modes.a==='gauge' ? '—' : fmt(a.p)+' kg';
+
+  document.getElementById('r_m_tot').textContent = fmt(m.tot);
+  document.getElementById('r_a_tot').textContent = fmt(a.tot);
+  document.getElementById('r_grand').textContent = fmt(grand);
+
+  document.getElementById('bar_m').style.width = Math.round(m.tot/maxB*100)+'%';
+  document.getElementById('bar_a').style.width = Math.round(a.tot/maxB*100)+'%';
+  document.getElementById('bl_m').textContent = fmt(m.tot)+' kg';
+  document.getElementById('bl_a').textContent = fmt(a.tot)+' kg';
+
+  document.getElementById('r_annual').textContent = fmt(annual);
+  document.getElementById('r_tons').textContent = (annual/1000).toFixed(1)+' toneladas';
+  document.getElementById('r_trees').textContent = fmt(trees);
+
+  var tv = document.getElementById('tree_viz');
+  tv.innerHTML = '';
+  var show = Math.min(trees, 60);
+  var dim = 60 - show;
+  for(var i=0; i<show; i++){
+    var s = document.createElement('span');
+    s.style.fontSize = '17px';
+    s.textContent = '🌳';
+    tv.appendChild(s);
+  }
+  for(var j=0; j<dim; j++){
+    var s = document.createElement('span');
+    s.style.fontSize = '17px';
+    s.style.opacity = '.1';
+    s.textContent = '🌳';
+    tv.appendChild(s);
+  }
+}
+
+calc();
+</script>
